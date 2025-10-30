@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Day 34 ReactJs</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet"
+        integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
+</head>
+
+<body>
+    <div id="root"></div>
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <script type="text/babel">
+
+        const NavBar = (props) => {
+            const handleClickNavBar = (item) => {
+                props.setItemSelected(item)
+            }
+            return (
+                <nav className="navbar navbar-expand-lg bg-body-tertiary">
+                    <div className="container-fluid">
+                        <a className="navbar-brand">Day34 ReactJs</a>
+                        <div className="navbar-collapse" id="navbarNavAltMarkup">
+                            <div className="navbar-nav">
+                                {props.navItem.map(item => <button className={`nav-link ${props.itemSelected == item && 'active'}`} key={item} onClick={() => handleClickNavBar(item)}>{item}</button>)}
+                            </div>
+                        </div>
+                    </div>
+                </nav>
+            )
+        }
+        const CounterApp = () => {
+            const [number, setNumber] = React.useState(0)
+            return (
+                <div class="container">
+                    <div className="row">
+                        <div className="col-4"><h1>Counter App</h1></div>
+                        <div className="col-4"></div>
+                        <div className="col-4"></div>
+                        <div className="col-4"></div>
+                        <div className="col-2"><div className={`text-bg-${number > 0 ? 'success' : number < 0 ? 'danger' : 'secondary'}`}>
+                            {number}
+                        </div></div>
+                        <div className="col-6"></div>
+                        <div className="col-3"></div>
+                        <div className="col-2"><button type="button" className="btn btn-primary" onClick={() => setNumber(number + 1)}>Tăng</button></div>
+                        <div className="col-2"><button type="button" className="btn btn-primary" onClick={() => setNumber(number - 1)}>Giảm</button></div>
+                        <div className="col-2"><button type="button" className="btn btn-primary" onClick={() => setNumber(0)}>Reset</button></div>
+                        <div className="col-3"></div>
+                    </div>
+                </div>
+            )
+        }
+        const TodoList = () => {
+            const [todo, setTodo] = React.useState("")
+            const [list, setList] = React.useState([])
+            const handleAddTodoList = () => {
+
+                setList([...list, { id: Math.random().toString(36).substring(2, 10), taskName: todo, completed: false }])
+                setTodo("")
+
+            }
+            const handleRemoveTodoList = (id) => {
+                setList(list.filter(item => item.id !== id))
+
+            }
+            const handleCheckbox = (value) => {
+                console.log(value);
+                setList(list.map(task => task.id === value ? { ...task, completed: !task.completed } : task))
+            }
+            return (
+                <div className="container">
+                    <div className="row">
+                        <div className="col-4"><div className="h1">Todo List App</div>
+                    </div>
+                    </div>
+                    <div className="row">
+                        <div className="mb-3">
+                            <label htmlFor="todo" className="form-label">Task</label>
+                            <input type="text" className="form-control col-8" id="todo" placeholder="input task" value={todo} onChange={e => setTodo(e.target.value)} />
+                        </div>
+                        <div className="mb-3">
+                            <input className="form-control btn btn-primary" type="button" onClick={() => handleAddTodoList()} value="Add" />
+                        </div>
+                    </div>
+                    <div className="row">
+                        <div className="col-2"></div>
+                        <div className="col-8">
+                            <div className="h2">List task</div>
+                            <ul className="list-group">
+                                {list.map(task => {
+                                    return (
+                                        <li className="list-group-item" key={task.id}>
+                                            <div className="input-group mb-3">
+                                                <div className="input-group-text">
+                                                    <input className="form-check-input mt-0" type="checkbox" value="" onChange={() => handleCheckbox(task.id)} />
+                                                </div>
+                                                <input type="text" className={`form-control ${task.completed && 'text-bg-success text-decoration-underline'}`} readOnly value={task.taskName} />
+                                                {!task.completed && <input className="btn btn-danger" type="button" value="X" onClick={() => { handleRemoveTodoList(task.id) }} />}
+                                            </div>
+                                        </li>
+                                    )
+                                })}
+                            </ul>
+                        </div>
+                        <div className="col-2"></div>
+                    </div>
+                </div>
+            )
+        }
+        const ProfileCard = () => {
+            const [user, setUser] = React.useState({})
+            const [loading, setLoading] = React.useState(true)
+            React.useEffect(() => {
+                fetch("https://jsonplaceholder.typicode.com/users/1")
+                    .then(res => res.json())
+                    .then(user => {
+                        setUser(user)
+                        setLoading(false)
+                    })
+            }, [])
+            if (loading) return (
+                <h2>Data is loading.....</h2>
+            )
+            return (
+                <div className="container">
+                    <div className="row">
+                        <div className="col-2"></div>
+                        <div className="col-8">
+                            <div className="card">
+                                <div className="card-header">
+                                    ProfileCard
+                                </div>
+                                <div className="card-body">
+                                    <div className="mb-3 row">
+                                        <label className="col-sm-3 col-form-label">Name</label>
+                                        <div className="col-sm-9">
+                                            <input type="text" readOnly className="form-control-plaintext" value={user.name} />
+                                        </div>
+                                    </div>
+                                    <div className="mb-3 row">
+                                        <label className="col-sm-3 col-form-label">UserName</label>
+                                        <div className="col-sm-9">
+                                            <input type="text" readOnly className="form-control-plaintext" value={user.username} />
+                                        </div>
+                                    </div>
+                                    <div className="mb-3 row">
+                                        <label className="col-sm-3 col-form-label">Email</label>
+                                        <div className="col-sm-9">
+                                            <input type="text" readOnly className="form-control-plaintext" value={user.email} />
+                                        </div>
+                                    </div>
+                                    <div className="mb-3 row">
+                                        <label className="col-sm-3 col-form-label">Phone</label>
+                                        <div className="col-sm-9">
+                                            <input type="text" readOnly className="form-control-plaintext" value={user.phone} />
+                                        </div>
+                                    </div>
+                                    <div className="mb-3 row">
+                                        <label className="col-sm-3 col-form-label">Website</label>
+                                        <div className="col-sm-9">
+                                            <input type="text" readOnly className="form-control-plaintext" value={user.website} />
+                                        </div>
+                                    </div>
+                                    <div className="mb-3 row">
+                                        <label className="col-sm-3 col-form-label">Address</label>
+                                        <div className="col-sm-9">
+                                            <input type="text" readOnly className="form-control-plaintext" value={`${user.address.street} ${user.address.city}`} />
+                                        </div>
+                                    </div>
+                                </div>
+                            </div></div>
+                        <div className="col-2"></div>
+                    </div>
+                </div>
+            )
+        }
+        const ProductList = () => {
+            const [posts, setPost] = React.useState([])
+            const [loading, setLoading] = React.useState(true)
+            React.useEffect(() => {
+                fetch("https://jsonplaceholder.typicode.com/posts?_limit=12")
+                    .then(res => res.json())
+                    .then(posts => {
+                        setPost(posts)
+                        setLoading(false)
+                    })
+            }, [])
+            if (loading) return (
+                <h2>Data is loading.....</h2>
+            )
+            return (
+                <div className="container">
+                    <div className="row">
+                        <div className="col-12 h1">Product List</div>
+                    </div>
+                    <div className="row">
+                        {posts.map(post => (
+                            <div className="col-5 m-1" key={post.id}>
+                                <div className="row">
+                                    <div className="col-12">{post.id}</div>
+                                </div>
+                                <div className="row">
+                                    <div className="col-12 text-center h6">{post.title}</div>
+                                </div>
+                                <div className="row">
+                                    <p className="col-12">{post.body.split(" ").slice(0, 15).join(" ") + " ..."}</p>
+                                </div>
+                                <div className="row">
+                                    <div className="d-grid gap-2 col-6 mx-auto">
+                                        <Modal post={post} />
+                                    </div>
+                                </div>
+                            </div>
+                        ))}
+                    </div>
+                </div>
+            )
+        }
+        const Modal = ({ post }) => {
+            const [isOpen, setIsOpen] = React.useState(false)
+            const styles = {
+                overlay: {
+                    position: "fixed",
+                    top: 0,
+                    left: 0,
+                    width: "100vw",
+                    height: "100vh",
+                    background: "rgba(0, 0, 0, 0.6)",
+                    display: "flex",
+                    justifyContent: "center",
+                    alignItems: "center",
+                },
+                modal: {
+                    background: "#fff",
+                    padding: "20px",
+                    borderRadius: "10px",
+                    width: "300px",
+                    textAlign: "center",
+                },
+            };
+            return (
+                <div className="d-grid gap-2 col-6 mx-auto">
+                    <button className="btn btn-primary btn-sm" type="button" onClick={() => setIsOpen(true)}>More</button>
+                    {isOpen && (
+                        <div style={styles.overlay}>
+                            <div style={styles.modal}>
+                                <h2>{post.title}</h2>
+                                <p>{post.body}</p>
+                                <button className="btn btn-danger btn-sm" onClick={() => setIsOpen(false)}>Close</button>
+                            </div>
+                        </div>
+                    )}
+                </div>
+
+            )
+        }
+        const CommentSystem = () => {
+            const [comments, setComments] = React.useState([])
+            const [cmt, setCmt] = React.useState("")
+            const [loading, setLoading] = React.useState(true)
+            React.useEffect(() => {
+                fetch("https://jsonplaceholder.typicode.com/comments?postId=1")
+                    .then(res => res.json())
+                    .then(posts => {
+                        setComments(posts)
+                        setLoading(false)
+                    })
+            }, [])
+            const handleComment = (value) => {
+                setComments([{ postId: 1, id: Math.random().toString(36).substring(2, 10), name: "Bmin", Email: "abc@gmail.com", body: value }, ...comments])
+                setCmt("")
+            }
+            const handleKeyDown = (value) => {
+                if (event.key === "Enter" && value) {
+                    setComments([{ postId: 1, id: Math.random().toString(36).substring(2, 10), name: "Bmin", Email: "abc@gmail.com", body: value }, ...comments])
+                    setCmt("")
+                }
+            }
+            if (loading) return (
+                <h2>Data is loading.....</h2>
+            )
+            return (
+                <div className="container">
+                    <h1>Comment System</h1>
+                    <div className="input-group mb-3">
+                        <input className="form-control" type="text" placeholder="Comment" onChange={(e) => setCmt(e.target.value)} value={cmt} onKeyDown={() => handleKeyDown(cmt)} />
+                        <input type="button" className="btn btn-primary input-group-text" value="comment" onClick={() => handleComment(cmt)} />
+                    </div>
+                    <ul className="list-group list-group-flush">
+                        {comments.map(cmt => (
+                            <li className="list-group-item" key={cmt.id}>
+                                <div className="row">
+                                    <div className="col-1">
+                                        <img src={`https://ui-avatars.com/api/?name=${cmt.name}&background=random`} alt="..." />
+                                    </div>
+                                    <div className="ms-3 col-8">
+                                        <div className="fw-bold">{cmt.name}</div>
+                                        <div>{cmt.body}</div>
+                                        <div className="fst-italic">2h ago</div>
+                                    </div>
+                                </div>
+                            </li>
+                        ))}
+                    </ul>
+                </div>
+            )
+        }
+        const WeatherApp = () => {
+            const [selectedCity, setSelectedCity] = React.useState("")
+            const [weatherData, setWeatherData] = React.useState({
+                "hanoi": { city: "Hà Nội", temp: 28, weather: "Nắng ☀️", humidity: 65 },
+                "hcm": { city: "TP.HCM", temp: 32, weather: "Có mây 🌤️", humidity: 78 },
+                "danang": { city: "Đà Nẵng", temp: 30, weather: "Mưa nhẹ 🌧️", humidity: 82 }
+            });
+            const cities = Object.entries(weatherData).map(([key, value]) => ({
+                code: key,
+                name: value.city
+            }))
+            const handleRefresh = (code) =>{
+                setWeatherData({...weatherData, [code]: {...weatherData[code], humidity: Math.floor(Math.random() * 100) + 1}})
+            }
+            return (
+                <div className="container">
+                    <h1>Weather App</h1>
+                    <select className="form-select" aria-label="Select the city" value={selectedCity} onChange={(e) => setSelectedCity(e.target.value)}>
+                        <option disabled value="">Select city</option>
+                        {cities.map(value => <option key={value.code} value={value.code}>{value.name}</option>)}
+                    </select>
+                    {selectedCity && (
+                        <div className="card">
+                            <h5 className="card-header">
+                                {weatherData[selectedCity].city}
+                            </h5>
+                            <div className="card-body">
+                                <div className="mb-3 row">
+                                    <label className="col-sm-2 col-form-label">Thời tiết</label>
+                                    <div className="col-sm-10">
+                                        <input type="text" readOnly className="form-control-plaintext" value={weatherData[selectedCity].weather}/>
+                                    </div>
+                                </div>
+                                <div className="mb-3 row">
+                                    <label className="col-sm-2 col-form-label">Nhiệt độ</label>
+                                    <div className="col-sm-10">
+                                        <input type="text" readOnly className="form-control-plaintext" value={`${weatherData[selectedCity].temp} độ`}/>
+                                    </div>
+                                </div>
+                                <div className="mb-3 row">
+                                    <label className="col-sm-2 col-form-label">Độ ẩm</label>
+                                    <div className="col-sm-10">
+                                        <input type="text" readOnly className="form-control-plaintext" value={`${weatherData[selectedCity].humidity}%`}/>
+                                    </div>
+                                </div>
+                                <div className="mb-3 row">
+                                    <input type="button" className="btn btn-primary" value="Refresh" onClick={()=>handleRefresh(selectedCity)}/>
+                                </div>
+                            </div>
+                        </div>
+                    )}
+                </div>
+            )
+        }
+        const App = () => {
+            const navItem = ["Counter App", "Todo List App", "Profile Card", "Product List", "Comment System", "Weather App"]
+            const [itemSelected, setItemSelected] = React.useState("Weather App");
+            return (
+                <>
+                    <NavBar
+                        navItem={navItem}
+                        itemSelected={itemSelected}
+                        setItemSelected={setItemSelected}
+                    />
+                    {itemSelected == "Counter App" && <CounterApp />}
+                    {itemSelected == "Todo List App" && <TodoList />}
+                    {itemSelected == "Profile Card" && <ProfileCard />}
+                    {itemSelected == "Product List" && <ProductList />}
+                    {itemSelected == "Comment System" && <CommentSystem />}
+                    {itemSelected == "Weather App" && <WeatherApp />}
+                </>
+            )
+        }
+        const root = ReactDOM.createRoot(document.querySelector('#root'));
+        root.render(<App />);
+        console.log(root);
+    </script>
+</body>
+
+</html>
